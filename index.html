@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>BlackCat Math - Shape Patterns</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --black:#050505;--panel:#0b0b0f;--line:#2b2b35;--purple:#7e22ce;--purple2:#a855f7;
+  --yellow:#ffd400;--green:#22c55e;--red:#ef4444;--orange:#f59e0b;--blue:#2563eb;--white:#fff;
+}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#000;color:white}
+body.dragging{overflow:hidden;touch-action:none;user-select:none}
+header{background:#020202;border-bottom:2px solid #222;padding:12px;display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center}
+h1{margin:0;font-size:34px;line-height:1}.subtitle{color:var(--yellow);font-weight:900;font-size:18px;margin-top:4px}
+.topbox{border:1px solid #444;border-radius:10px;padding:10px 18px;display:flex;gap:28px;align-items:center;background:#070707}
+.topbox b{color:var(--yellow);font-size:20px}.timer{font-size:28px;color:var(--yellow);font-weight:1000}
+button{border:0;border-radius:9px;padding:11px 15px;font-size:16px;font-weight:900;cursor:pointer;color:white}
+button:disabled{opacity:.45;cursor:not-allowed}.check{background:linear-gradient(90deg,#7e22ce,#9333ea)}.submit{background:#16a34a}.nav{background:#334155}.clear{background:#f97316}.unlock{background:#7e22ce}.export{background:#2563eb}.danger{background:#dc2626}
+.main{display:grid;grid-template-columns:210px 1fr 320px;gap:10px;padding:10px}
+.panel{background:#050505;border:1px solid #444;border-radius:10px;padding:10px}
+.questionList button{display:block;width:100%;margin:5px 0;text-align:left;background:#070707;border:1px solid #333;border-radius:7px}
+.questionList button.active{background:linear-gradient(90deg,#7e22ce,#a855f7)}.legend{font-size:14px;line-height:1.7;margin-top:10px}
+.stage{background:#fff;color:#111;border-radius:10px;padding:14px;min-height:520px}
+.qtag{display:inline-block;background:#7e22ce;color:white;border-radius:8px;padding:10px 18px;font-weight:900;font-size:18px}
+.instructions{margin:12px auto;background:#f3e8ff;border:2px solid #d8b4fe;border-radius:10px;padding:14px;max-width:720px;font-size:18px;line-height:1.35;position:relative}
+.cat{position:absolute;right:18px;bottom:-28px;font-size:64px}
+.pattern{display:flex;justify-content:center;align-items:center;gap:0;margin:55px auto 35px;flex-wrap:wrap}
+.slot{width:82px;height:82px;border:2px solid #111;display:flex;align-items:center;justify-content:center;background:#fff}
+.slot.missing{border:3px dashed #7e22ce;background:#faf5ff;color:#7e22ce;font-size:44px;font-weight:1000}
+.slot.hover{background:#fef3c7!important;border-color:#ffd400!important}
+.choiceBank{text-align:center;margin-top:20px}.choiceBank h2{color:#6b21a8;font-size:22px}
+.choices{display:flex;justify-content:center;gap:24px;flex-wrap:wrap}
+.choice{width:100px;height:100px;border:2px solid #a855f7;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.choice:active{cursor:grabbing}.choice.selected{outline:5px solid #ffd400;background:#fffbeb}
+.shape{width:54px;height:54px;pointer-events:none}.circle{border-radius:50%;background:#1d4ed8}.square{background:#dc2626}.triangle{width:0;height:0;border-left:31px solid transparent;border-right:31px solid transparent;border-bottom:58px solid #43a047;background:transparent}.star{font-size:62px;color:#facc15;line-height:1;pointer-events:none}.diamond{background:#9333ea;transform:rotate(45deg)}.hex{background:#f97316;clip-path:polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0 50%)}
+.liveStats{background:#030303;color:white;border-radius:10px;margin-top:28px;padding:14px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;align-items:center}
+.stat{text-align:center;border:1px solid #333;border-radius:8px;padding:8px;font-weight:900}.stat span{display:block;color:var(--yellow);font-size:26px}
+.sideTitle{font-weight:1000;font-size:18px;margin-bottom:8px}.progressTable{width:100%;border-collapse:collapse}.progressTable td{border-bottom:1px solid #222;padding:6px}.progressTable td:last-child{text-align:right;font-weight:900}
+.help input{font-size:18px;padding:9px;border-radius:7px;border:0;width:120px}.accepted{color:#22c55e;font-weight:900;margin-top:7px}
+.scoreBox{text-align:center;margin-top:16px}.big{font-size:30px;font-weight:1000;color:var(--yellow)}
+.results{padding:10px}.results h2{text-align:center;color:var(--yellow)}.wide{overflow:auto}.table{width:100%;border-collapse:collapse;background:#020202;color:white}.table th,.table td{border:1px solid #555;padding:7px;text-align:center}.table th{background:#111}.ok{color:#22c55e;font-weight:900}.bad{color:#ef4444;font-weight:900}.un{color:#f59e0b;font-weight:900}
+.dragGhost{position:fixed;left:-500px;top:-500px;z-index:9999999;pointer-events:none;opacity:.97;width:130px;height:130px;border:6px solid #ffd400;background:white;display:flex;align-items:center;justify-content:center;border-radius:18px;box-shadow:0 12px 32px #000c}
+.dragGhost .shape{width:74px;height:74px}
+.dragGhost .triangle{width:0;height:0;border-left:42px solid transparent;border-right:42px solid transparent;border-bottom:78px solid #43a047}
+.dragGhost .star{font-size:86px}
+@media(max-width:1000px){header{grid-template-columns:1fr}.main{grid-template-columns:1fr}.side{order:3}.stage{min-height:auto}.slot{width:64px;height:64px}.choice{width:82px;height:82px}.liveStats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<form name="blackcat" method="POST" data-netlify="true" netlify hidden>
+  <input type="hidden" name="form-name" value="blackcat">
+  <input type="hidden" name="studentId">
+  <input type="hidden" name="project">
+  <input type="hidden" name="activity">
+  <input type="hidden" name="score">
+  <input type="hidden" name="percentage">
+  <input type="hidden" name="catDiagnosticScore">
+  <input type="hidden" name="minutesTaken">
+  <input type="hidden" name="secondsTaken">
+  <input type="hidden" name="totalAttempts">
+  <input type="hidden" name="selfCorrections">
+  <input type="hidden" name="totalErrors">
+  <input type="hidden" name="payload">
+</form>
+
+<header>
+  <div><h1>🐈‍⬛ BlackCat Math</h1><div class="subtitle">Shape Patterns</div></div>
+  <div class="topbox"><div>Student ID<br><b id="studentLabel">----</b></div><div>Assessment<br><b>Shape Patterns 1</b></div><div>Time<br><span class="timer" id="timer">00:00</span></div></div>
+  <div><button class="check" onclick="checkAnswer()">✓ Check Answer</button> <button class="submit" onclick="finishAssessment()">⇧ Submit Assessment</button></div>
+</header>
+
+<div class="main">
+  <aside class="panel side">
+    <div class="sideTitle">Questions</div>
+    <div class="questionList" id="questionList"></div>
+    <div class="legend">✅ Correct<br>❌ Incorrect<br>🟠 Attempted<br>⚪ Not Attempted</div>
+  </aside>
+
+  <section class="stage" id="app"></section>
+
+  <aside class="panel side">
+    <div class="sideTitle">My Progress</div>
+    <table class="progressTable" id="progress"></table>
+    <div class="panel help">
+      <div class="sideTitle">Need Help?</div>
+      <div>Enter teacher code to unlock.</div><br>
+      <input id="code" placeholder="259"> <button class="unlock" onclick="unlockTeacher()">Unlock</button>
+      <div id="codeStatus"></div>
+    </div>
+    <div class="scoreBox">
+      <div class="sideTitle" style="color:var(--yellow)">CAT DIAGNOSTIC SCORE</div>
+      <div class="big" id="diag">---</div>
+    </div>
+  </aside>
+</div>
+
+<div class="results panel" id="resultsPanel">
+  <h2>TEACHER RESULTS SUMMARY (Live)</h2>
+  <div class="wide"><table class="table" id="liveTable"></table></div>
+</div>
+
+<script>
+const SHAPES=["circle","square","triangle","star","diamond","hex"];
+const shapeNames={circle:"Circle",square:"Square",triangle:"Triangle",star:"Star",diamond:"Diamond",hex:"Hexagon"};
+const questions=[
+  {pattern:["circle","square","triangle","star","circle","square","triangle","star","circle","square","triangle","star"],missing:[5,10]},
+  {pattern:["star","circle","star","square","star","circle","star","square","star","circle","star","square"],missing:[3,9]},
+  {pattern:["triangle","triangle","circle","square","triangle","triangle","circle","square","triangle","triangle","circle","square"],missing:[2,7]},
+  {pattern:["diamond","hex","circle","diamond","hex","circle","diamond","hex","circle","diamond","hex","circle"],missing:[4,11]},
+  {pattern:["square","circle","circle","square","circle","circle","square","circle","circle","square","circle","circle"],missing:[1,8]},
+  {pattern:["star","triangle","square","circle","star","triangle","square","circle","star","triangle","square","circle"],missing:[0,6]},
+  {pattern:["hex","hex","star","circle","hex","hex","star","circle","hex","hex","star","circle"],missing:[3,10]},
+  {pattern:["circle","triangle","circle","diamond","circle","triangle","circle","diamond","circle","triangle","circle","diamond"],missing:[1,7]},
+  {pattern:["square","star","hex","square","star","hex","square","star","hex","square","star","hex"],missing:[2,9]},
+  {pattern:["diamond","circle","square","triangle","diamond","circle","square","triangle","diamond","circle","square","triangle"],missing:[5,11]}
+];
+
+let pageVisits=0;
+let current=0, studentId="", startedAt=null, completedAt=null, timerInt=null, selectedShape=null, teacherUnlocked=false;
+let answers=[];
+let ghost=null,dragShape=null,moved=false,startX=0,startY=0;
+
+function init(){
+  studentId=prompt("Enter 4-digit Student ID:","0000")||"0000";
+  if(!/^[0-9]{4}$/.test(studentId)) studentId="0000";
+  document.getElementById("studentLabel").textContent=studentId;
+  startedAt=new Date();
+  answers=questions.map((q,i)=>({
+    questionNumber:i+1,page:i+1,targetPattern:q.pattern,missingIndexes:q.missing,
+    correctAnswers:q.missing.map(idx=>q.pattern[idx]),studentAnswers:{},correct:false,locked:false,
+    attempts:0,errors:0,errorLog:[],attemptLog:[],firstTryCorrect:false,selfCorrections:0,changedAnswers:0,
+    unattempted:true,firstViewedAt:null,lastCheckedAt:null,timeStarted:null,timeEnded:null,secondsSpent:0
+  }));
+  loadQuestion(0);
+  timerInt=setInterval(updateTimer,1000);
+}
+function updateTimer(){
+  const s=Math.round((new Date()-startedAt)/1000);
+  document.getElementById("timer").textContent=fmt(s);
+  updateProgress();
+}
+function fmt(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function shapeHTML(type){return type==="star"?'<div class="star">★</div>':'<div class="shape '+type+'"></div>'}
+function loadQuestion(i){
+  pageVisits++;
+  saveTime();
+  current=i;
+  const a=answers[current];
+  if(!a.firstViewedAt){a.firstViewedAt=new Date().toISOString();a.timeStarted=Date.now()}
+  selectedShape=null;
+  render();
+}
+function saveTime(){
+  if(answers[current]&&answers[current].timeStarted&&!answers[current].locked){
+    answers[current].secondsSpent+=Math.round((Date.now()-answers[current].timeStarted)/1000);
+    answers[current].timeStarted=Date.now();
+  }
+}
+function render(){
+  const q=questions[current], a=answers[current];
+  let html=`<span class="qtag">Question ${current+1} of ${questions.length}</span>
+  <div class="instructions">Look at the shape pattern.<br>Two shapes are missing.<br>Drag the shape object into the missing boxes. Backup: tap a shape, then tap a missing box.<div class="cat">🐈‍⬛</div></div>
+  <div class="pattern">`;
+  q.pattern.forEach((sh,idx)=>{
+    if(q.missing.includes(idx)){
+      const placed=a.studentAnswers[idx];
+      html+=`<div class="slot missing" data-slot="${idx}" onclick="placeSelected(${idx})">${placed?shapeHTML(placed):"?"}</div>`;
+    }else html+=`<div class="slot">${shapeHTML(sh)}</div>`;
+  });
+  html+=`</div><div class="choiceBank"><h2>Drag the missing shapes below</h2><div class="choices">`;
+  SHAPES.forEach(sh=>html+=`<div class="choice" data-shape="${sh}">${shapeHTML(sh)}</div>`);
+  html+=`</div></div>
+  <div class="liveStats">
+    <div class="stat">Attempts This Q<span>${a.attempts}</span></div>
+    <div class="stat">Self-Corrections<span>${a.selfCorrections}</span></div>
+    <div class="stat">Errors<span>${a.errors}</span></div>
+    <div class="stat">Changed Answers<span>${a.changedAnswers}</span></div>
+  </div>
+  <div class="controls">
+    <button class="nav" onclick="loadQuestion(${Math.max(0,current-1)})" ${current===0?"disabled":""}>Back</button>
+    <button class="clear" onclick="clearQuestion()" ${a.locked?"disabled":""}>Clear This Question</button>
+    <button class="check" onclick="checkAnswer()" ${a.locked?"disabled":""}>Check Answer</button>
+    <button class="nav" onclick="loadQuestion(${Math.min(questions.length-1,current+1)})" ${current===questions.length-1?"disabled":""}>Next</button>
+  </div>`;
+  document.getElementById("app").innerHTML=html;
+  bindDraggables();
+  updateNav();updateProgress();updateLiveTable();markSelected();
+}
+function bindDraggables(){
+  document.querySelectorAll(".choice").forEach(el=>{
+    const sh=el.dataset.shape;
+    el.addEventListener("mousedown",e=>startObjectDrag(e.clientX,e.clientY,sh,e));
+    el.addEventListener("touchstart",e=>{
+      const t=e.touches[0];
+      startObjectDrag(t.clientX,t.clientY,sh,e);
+    },{passive:false});
+  });
+}
+function startObjectDrag(x,y,sh,e){
+  if(answers[current].locked)return;
+  e.preventDefault();
+  dragShape=sh; selectedShape=sh; moved=false; startX=x; startY=y;
+  ghost=document.createElement("div");
+  ghost.className="dragGhost";
+  ghost.innerHTML=shapeHTML(sh);
+  document.body.appendChild(ghost);
+  document.body.classList.add("dragging");
+  moveGhost(x,y);
+  document.addEventListener("mousemove",mouseMove,true);
+  document.addEventListener("mouseup",mouseUp,{once:true,capture:true});
+  document.addEventListener("touchmove",touchMove,{passive:false,capture:true});
+  document.addEventListener("touchend",touchEnd,{once:true,passive:false,capture:true});
+  markSelected();
+}
+function mouseMove(e){dragMove(e.clientX,e.clientY,e)}
+function touchMove(e){const t=e.touches[0];dragMove(t.clientX,t.clientY,e)}
+function dragMove(x,y,e){
+  if(!dragShape)return;
+  e.preventDefault();
+  if(Math.abs(x-startX)>3||Math.abs(y-startY)>3)moved=true;
+  moveGhost(x,y);
+  const slot=getSlotByCoordinates(x,y);
+  document.querySelectorAll(".missing").forEach(s=>s.classList.remove("hover"));
+  if(slot)slot.classList.add("hover");
+}
+function mouseUp(e){finishObjectDrag(e.clientX,e.clientY)}
+function touchEnd(e){const t=e.changedTouches[0];finishObjectDrag(t.clientX,t.clientY)}
+function moveGhost(x,y){
+  if(!ghost)return;
+  ghost.style.left=(x-65)+"px";
+  ghost.style.top=(y-65)+"px";
+}
+function getSlotByCoordinates(x,y){
+  const slots=[...document.querySelectorAll(".missing")];
+  for(const s of slots){
+    const r=s.getBoundingClientRect();
+    if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)return s;
+  }
+  return null;
+}
+function finishObjectDrag(x,y){
+  const slot=getSlotByCoordinates(x,y);
+  document.querySelectorAll(".missing").forEach(s=>s.classList.remove("hover"));
+  if(slot&&dragShape&&moved)placeShape(slot.dataset.slot,dragShape);
+  else if(dragShape)selectShape(dragShape);
+  cleanupDrag();
+}
+function cleanupDrag(){
+  if(ghost)ghost.remove();
+  ghost=null;dragShape=null;moved=false;
+  document.body.classList.remove("dragging");
+  document.removeEventListener("mousemove",mouseMove,true);
+  document.removeEventListener("touchmove",touchMove,true);
+}
+function selectShape(sh){selectedShape=sh;markSelected()}
+function markSelected(){document.querySelectorAll(".choice").forEach(c=>c.classList.toggle("selected",c.dataset.shape===selectedShape))}
+function placeSelected(idx){if(answers[current].locked)return;if(selectedShape)placeShape(idx,selectedShape)}
+function placeShape(idx,sh){
+  const a=answers[current];
+  if(a.locked)return;
+  if(a.studentAnswers[idx] && a.studentAnswers[idx]!==sh){a.selfCorrections++;a.changedAnswers++}
+  a.studentAnswers[idx]=sh;
+  render();
+}
+function clearQuestion(){
+  const a=answers[current];
+  if(Object.keys(a.studentAnswers).length>0){a.selfCorrections++;a.changedAnswers++}
+  a.studentAnswers={};render();
+}
+function checkAnswer(){
+  const a=answers[current], q=questions[current];
+  if(a.locked)return;
+  saveTime();
+  a.attempts++;a.unattempted=false;a.lastCheckedAt=new Date().toISOString();
+  let ok=true;
+  q.missing.forEach(idx=>{if(a.studentAnswers[idx]!==q.pattern[idx])ok=false});
+  const attemptRecord={questionNumber:a.questionNumber,attemptNumber:a.attempts,timestamp:a.lastCheckedAt,studentAnswers:{...a.studentAnswers},correctAnswers:Object.fromEntries(q.missing.map(idx=>[idx,q.pattern[idx]])),correct:ok};
+  a.attemptLog.push(attemptRecord);
+  if(!ok){a.errors++;a.errorLog.push({...attemptRecord,errorType:"incorrect or incomplete pattern"})}
+  a.correct=ok;
+  if(ok){a.locked=true;a.firstTryCorrect=a.attempts===1;a.timeEnded=new Date().toISOString()}
+  render();
+}
+function updateNav(){
+  let h="";
+  answers.forEach((a,i)=>{
+    let icon=a.correct?"✅":(a.errors>0?"❌":(!a.unattempted?"🟠":"⚪"));
+    h+=`<button class="${i===current?'active':''}" onclick="loadQuestion(${i})">${i+1} <span style="float:right">${icon}</span></button>`;
+  });
+  document.getElementById("questionList").innerHTML=h;
+}
+function updateProgress(){
+  const attempted=answers.filter(a=>!a.unattempted).length,correct=answers.filter(a=>a.correct).length,incorrect=answers.filter(a=>a.errors>0&&!a.correct).length,un=answers.filter(a=>a.unattempted).length,first=answers.filter(a=>a.firstTryCorrect).length,self=answers.reduce((s,a)=>s+a.selfCorrections,0),attempts=answers.reduce((s,a)=>s+a.attempts,0);
+  const acc=attempted?Math.round(correct/attempted*100):0;
+  document.getElementById("progress").innerHTML=`<tr><td>Questions Attempted</td><td>${attempted} / ${questions.length}</td></tr><tr><td>Questions Correct</td><td>${correct}</td></tr><tr><td>Questions Incorrect</td><td>${incorrect}</td></tr><tr><td>Unattempted</td><td>${un}</td></tr><tr><td>First-Try Correct</td><td>${first}</td></tr><tr><td>Self-Corrections</td><td>${self}</td></tr><tr><td>Total Attempts</td><td>${attempts}</td></tr><tr><td>Accuracy</td><td>${acc}%</td></tr>`;
+  document.getElementById("diag").textContent=calcDiagnostic().diagnostic;
+}
+function calcDiagnostic(){
+  const total=answers.length,correct=answers.filter(a=>a.correct).length,totalAttempts=answers.reduce((s,a)=>s+a.attempts,0),first=answers.filter(a=>a.firstTryCorrect).length,totalErrors=answers.reduce((s,a)=>s+a.errors,0),self=answers.reduce((s,a)=>s+a.selfCorrections,0);
+  const seconds=Math.round((new Date()-startedAt)/1000),percent=Math.round(correct/total*100),eff=totalAttempts?Math.round(correct/totalAttempts*100):0,firstScore=Math.round(first/total*100),timeScore=Math.max(0,100-Math.floor(seconds/12));
+  const diagnostic=Math.round((percent*.55)+(eff*.2)+(firstScore*.15)+(timeScore*.1)-Math.min(10,self+totalErrors));
+  return{diagnostic:Math.max(0,diagnostic),percent,seconds};
+}
+function updateLiveTable(){
+  let rows=answers.map(a=>`<tr><td>${a.questionNumber}</td><td>${a.correctAnswers.map(x=>shapeNames[x]).join(", ")}</td><td>${Object.values(a.studentAnswers).map(x=>shapeNames[x]).join(", ")||"—"}</td><td>${a.attempts}</td><td>${a.firstTryCorrect?"✓":"—"}</td><td>${a.selfCorrections}</td><td>${a.errors}</td><td>${fmt(a.secondsSpent)}</td><td class="${a.correct?'ok':a.errors?'bad':'un'}">${a.correct?"Correct":a.errors?"Incorrect":a.unattempted?"Unattempted":"Attempted"}</td></tr>`).join("");
+  document.getElementById("liveTable").innerHTML=`<tr><th>Question</th><th>Correct Answer</th><th>Student Answer</th><th>Attempts This Q</th><th>First-Try</th><th>Self-Corrections</th><th>Errors</th><th>Time Spent</th><th>Status</th></tr>${rows}`;
+}
+function unlockTeacher(){if(document.getElementById("code").value==="259"){teacherUnlocked=true;document.getElementById("codeStatus").innerHTML='<div class="accepted">Code accepted ✅</div>'}else alert("Incorrect code")}
+
+async function submitToNetlifyForms(record){
+  const formPayload = new URLSearchParams();
+  formPayload.append("form-name","blackcat");
+  formPayload.append("studentId",record.studentId || "");
+  formPayload.append("project",record.project || "BlackCat Math");
+  formPayload.append("activity",record.activity || "Shape Patterns");
+  formPayload.append("score",String(record.score ?? ""));
+  formPayload.append("percentage",String(record.percentage ?? ""));
+  formPayload.append("catDiagnosticScore",String(record.catDiagnosticScore ?? ""));
+  formPayload.append("minutesTaken",String(record.minutesTaken ?? ""));
+  formPayload.append("secondsTaken",String(record.secondsTaken ?? ""));
+  formPayload.append("totalAttempts",String(record.totalAttempts ?? ""));
+  formPayload.append("selfCorrections",String(record.selfCorrections ?? ""));
+  formPayload.append("totalErrors",String(record.totalErrors ?? ""));
+  formPayload.append("payload",JSON.stringify(record));
+  try{
+    const res = await fetch("/",{
+      method:"POST",
+      headers:{"Content-Type":"application/x-www-form-urlencoded"},
+      body:formPayload.toString()
+    });
+    record.netlifySubmitted = res.ok;
+    record.netlifyStatus = res.status;
+  }catch(err){
+    record.netlifySubmitted = false;
+    record.netlifyError = String(err);
+  }
+  return record;
+}
+
+async function finishAssessment(){
+  saveTime();
+  if(answers.some(a=>!a.correct)&&!teacherUnlocked){const code=prompt("Teacher override required to submit incomplete assessment.");if(code!=="259")return;teacherUnlocked=true}
+  completedAt=new Date();clearInterval(timerInt);
+  const total=answers.length,correct=answers.filter(a=>a.correct).length,attempted=answers.filter(a=>!a.unattempted).length,firstTry=answers.filter(a=>a.firstTryCorrect).length,totalAttempts=answers.reduce((s,a)=>s+a.attempts,0),selfCorrections=answers.reduce((s,a)=>s+a.selfCorrections,0),changedAnswers=answers.reduce((s,a)=>s+a.changedAnswers,0),totalErrors=answers.reduce((s,a)=>s+a.errors,0),errorLog=answers.flatMap(a=>a.errorLog),attemptLog=answers.flatMap(a=>a.attemptLog),secondsTaken=Math.round((completedAt-startedAt)/1000),minutesTaken=+(secondsTaken/60).toFixed(2),percentage=Math.round(correct/total*100),diag=calcDiagnostic().diagnostic,ratio=totalErrors===0?`${correct}:0`:`${correct}:${totalErrors}`;
+  const record={project:"BlackCat Math",activity:"Shape Patterns",requiredProtocolVersion:"CAT Master Logging v7 NETLIFY FORMS",studentId,score:correct,total,percentage,catDiagnosticScore:diag,minutesTaken,secondsTaken,questionsAttempted:attempted,firstTryCorrect:firstTry,totalAttempts,selfCorrections,changedAnswers,totalErrors,errorLog,attemptLog,correctIncorrectRatio:ratio,teacherOverrideUsed:teacherUnlocked,startedAt:startedAt.toISOString(),completedAt:completedAt.toISOString(),answers};
+  record.protocolAudit={passed:answers.every(a=>typeof a.attempts==="number"&&typeof a.selfCorrections==="number"&&typeof a.errors==="number"&&Array.isArray(a.errorLog)&&Array.isArray(a.attemptLog))};
+  record = await submitToNetlifyForms(record);
+  localStorage.setItem("BlackCatMath_"+studentId+"_"+Date.now(),JSON.stringify(record));
+  downloadJSON(JSON.stringify(record,null,2));
+}
+function downloadJSON(text){let blob=new Blob([text],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="BlackCatMath-results-"+studentId+".json";a.click()}
+init();
+</script>
+</body>
+</html>
